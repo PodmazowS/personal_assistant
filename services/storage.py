@@ -1,21 +1,27 @@
-from pathlib import Path
 import pickle
+from pathlib import Path
 
 from models.contacts import AddressBook
 from models.notes import Notebook
 
-DEFAULT_STORAGE_PATH = Path("assistant_data.pkl")
+DEFAULT_STORAGE_PATH = Path.home() / "assistant_data.pkl"
 
 
-def save_data(book: AddressBook, notebook: Notebook, filepath: Path | str = DEFAULT_STORAGE_PATH):
-    #Persist AddressBook and Notebook to disk.
+def save_data(
+    book: AddressBook,
+    notebook: Notebook,
+    filepath: Path | str = DEFAULT_STORAGE_PATH,
+) -> None:
+    # Persist AddressBook and Notebook to disk.
     path = Path(filepath)
     with path.open("wb") as file:
         pickle.dump((book, notebook), file)
 
 
-def load_data(filepath: Path | str = DEFAULT_STORAGE_PATH):
-    #Load AddressBook and Notebook from disk
+def load_data(
+    filepath: Path | str = DEFAULT_STORAGE_PATH,
+) -> tuple[AddressBook, Notebook]:
+    # Load AddressBook and Notebook from disk.
     path = Path(filepath)
     if not path.exists():
         return AddressBook(), Notebook()

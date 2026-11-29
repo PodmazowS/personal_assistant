@@ -49,6 +49,12 @@ class Email(Field):
 class Address(Field):
     """A contact's physical address."""
 
+    def __init__(self, value: str):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Address cannot be empty.")
+        super().__init__(value.strip())
+
+
 
 class Birthday(Field):
     """A contact's date of birth with validation."""
@@ -165,7 +171,13 @@ class AddressBook(UserDict[str, Record]):
 
         matches = []
         for record in self.data.values():
-            fields = (record.name, *record.phones, record.email, record.address)
+            fields = (
+                record.name,
+                *record.phones,
+                record.email,
+                record.address,
+                record.birthday,
+            )
             if any(query in str(field).casefold() for field in fields if field is not None):
                 matches.append(record)
         return matches

@@ -1,4 +1,3 @@
-from collections.abc import Iterable
 from rich.console import Console, RenderableType
 from rich.table import Table
 

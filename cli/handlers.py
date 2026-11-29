@@ -1,4 +1,3 @@
-from datetime import datetime
 from enum import Enum
 
 from rich.table import Table
@@ -80,7 +79,9 @@ def _notes_table(title: str, notes: list[Note]) -> Table:
 
 @input_error
 def add_contact(args: list[str], book: AddressBook) -> str:
-    name, phone, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: add <name> <phone>")
+    name, phone = args[0], args[1]
     record = book.find(name)
     if record is None:
         record = Record(name, phones=[phone])
@@ -92,7 +93,9 @@ def add_contact(args: list[str], book: AddressBook) -> str:
 
 @input_error
 def change_phone(args: list[str], book: AddressBook) -> str:
-    name, old_phone, new_phone, *_ = args
+    if len(args) < 3:
+        raise IndexError("Usage: change <name> <old_phone> <new_phone>")
+    name, old_phone, new_phone = args[0], args[1], args[2]
     record = book.find(name)
     if record is None:
         raise KeyError(name)
@@ -102,7 +105,9 @@ def change_phone(args: list[str], book: AddressBook) -> str:
 
 @input_error
 def remove_phone(args: list[str], book: AddressBook) -> str:
-    name, phone, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: remove-phone <name> <phone>")
+    name, phone = args[0], args[1]
     record = book.find(name)
     if record is None:
         raise KeyError(name)
@@ -112,6 +117,8 @@ def remove_phone(args: list[str], book: AddressBook) -> str:
 
 @input_error
 def show_phone(args: list[str], book: AddressBook) -> str:
+    if len(args) < 1:
+        raise IndexError("Usage: phone <name>")
     name = args[0]
     record = book.find(name)
     if record is None:
@@ -130,9 +137,9 @@ def show_all_contacts(book: AddressBook):
 
 @input_error
 def search_contacts(args: list[str], book: AddressBook):
-    query = " ".join(args)
+    query = " ".join(args).strip()
     if not query:
-        raise IndexError
+        raise IndexError("Usage: search <query>")
     matches = book.search(query)
     if not matches:
         return f"No contacts found matching '{query}'."
@@ -141,7 +148,9 @@ def search_contacts(args: list[str], book: AddressBook):
 
 @input_error
 def set_email(args: list[str], book: AddressBook):
-    name, email, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: add-email <name> <email>")
+    name, email = args[0], args[1]
     record = book.find(name)
     if record is None:
         raise KeyError(name)
@@ -152,7 +161,7 @@ def set_email(args: list[str], book: AddressBook):
 @input_error
 def set_address(args: list[str], book: AddressBook):
     if len(args) < 2:
-        raise IndexError
+        raise IndexError("Usage: add-address <name> <address>")
     name = args[0]
     address = " ".join(args[1:])
     record = book.find(name)
@@ -164,20 +173,20 @@ def set_address(args: list[str], book: AddressBook):
 
 @input_error
 def set_birthday(args: list[str], book: AddressBook):
-    name, bday_str, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: add-birthday <name> <DD.MM.YYYY>")
+    name, bday_str = args[0], args[1]
     record = book.find(name)
     if record is None:
         raise KeyError(name)
-    try:
-        parsed_date = datetime.strptime(bday_str.strip(), "%d.%m.%Y").date()
-    except ValueError as err:
-        raise ValueError("Invalid date format. Use DD.MM.YYYY.") from err
-    record.set_birthday(parsed_date)
+    record.set_birthday(bday_str.strip())
     return f"[green]Birthday set for '{name}'.[/green]"
 
 
 @input_error
 def show_birthday(args: list[str], book: AddressBook):
+    if len(args) < 1:
+        raise IndexError("Usage: show-birthday <name>")
     name = args[0]
     record = book.find(name)
     if record is None:
@@ -200,9 +209,12 @@ def birthdays(args: list[str], book: AddressBook):
         rows=rows,
     )
 
+
 @input_error
 def rename_contact(args: list[str], book: AddressBook):
-    old_name, new_name, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: rename <old_name> <new_name>")
+    old_name, new_name = args[0], args[1]
     if book.find(old_name) is None:
         raise KeyError(old_name)
     book.rename(old_name, new_name)
@@ -211,6 +223,8 @@ def rename_contact(args: list[str], book: AddressBook):
 
 @input_error
 def delete_contact(args: list[str], book: AddressBook):
+    if len(args) < 1:
+        raise IndexError("Usage: delete <name>")
     name = args[0]
     if book.find(name) is None:
         raise KeyError(name)
@@ -224,7 +238,7 @@ def delete_contact(args: list[str], book: AddressBook):
 @input_error
 def add_note(args: list[str], notebook: Notebook):
     if len(args) < 2:
-        raise IndexError
+        raise IndexError("Usage: add-note <title> <text>")
     title = args[0]
     text = " ".join(args[1:])
     note = Note(title, text)
@@ -242,7 +256,7 @@ def show_all_notes(notebook: Notebook):
 @input_error
 def edit_note(args: list[str], notebook: Notebook):
     if len(args) < 2:
-        raise IndexError
+        raise IndexError("Usage: edit-note <title> <new_text>")
     title = args[0]
     new_text = " ".join(args[1:])
     note = notebook.find(title)
@@ -254,6 +268,8 @@ def edit_note(args: list[str], notebook: Notebook):
 
 @input_error
 def delete_note(args: list[str], notebook: Notebook):
+    if len(args) < 1:
+        raise IndexError("Usage: delete-note <title>")
     title = args[0]
     notebook.delete(title)
     return f"[green]Note '{title}' deleted.[/green]"
@@ -261,9 +277,9 @@ def delete_note(args: list[str], notebook: Notebook):
 
 @input_error
 def search_notes(args: list[str], notebook: Notebook):
-    query = " ".join(args)
+    query = " ".join(args).strip()
     if not query:
-        raise IndexError
+        raise IndexError("Usage: search-note <query>")
     matches = notebook.search(query)
     if not matches:
         return f"No notes found matching '{query}'."
@@ -272,7 +288,9 @@ def search_notes(args: list[str], notebook: Notebook):
 
 @input_error
 def add_tag(args: list[str], notebook: Notebook):
-    title, tag, *_ = args
+    if len(args) < 2:
+        raise IndexError("Usage: add-tag <title> <tag>")
+    title, tag = args[0], args[1]
     note = notebook.find(title)
     if note is None:
         raise ValueError(f"Note '{title}' does not exist.")
@@ -281,8 +299,10 @@ def add_tag(args: list[str], notebook: Notebook):
 
 
 @input_error
-def remove_tag(args: list[str], notebook: Notebook) :
-    title, tag, *_ = args
+def remove_tag(args: list[str], notebook: Notebook):
+    if len(args) < 2:
+        raise IndexError("Usage: remove-tag <title> <tag>")
+    title, tag = args[0], args[1]
     note = notebook.find(title)
     if note is None:
         raise ValueError(f"Note '{title}' does not exist.")
@@ -292,6 +312,8 @@ def remove_tag(args: list[str], notebook: Notebook) :
 
 @input_error
 def search_by_tag(args: list[str], notebook: Notebook):
+    if len(args) < 1:
+        raise IndexError("Usage: search-tag <tag>")
     tag = args[0]
     matches = notebook.search_by_tag(tag)
     if not matches:
@@ -300,7 +322,7 @@ def search_by_tag(args: list[str], notebook: Notebook):
 
 
 @input_error
-def sort_notes_by_tags(notebook: Notebook) :
+def sort_notes_by_tags(notebook: Notebook):
     sorted_notes = notebook.sort_by_tags()
     if not sorted_notes:
         return "Notebook is empty."
